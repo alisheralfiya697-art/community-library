@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Community Library</title>
+    <meta
+      name="description"
+      content="Community Library public book catalogue and most borrowed titles."
+    />
+    <meta property="og:title" content="Community Library" />
+    <meta
+      property="og:description"
+      content="Community Library public book catalogue and most borrowed titles."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #fbf9f5;
+        --bg-surface: #ffffff;
+        --bg-subtle: #f3efe7;
+        --border-hairline: #e4ded3;
+        --border-strong: #cfc6b6;
+        --text-primary: #1c1917;
+        --text-secondary: #57534e;
+        --text-muted: #78716c;
+        --accent: #1e3a8a;
+        --accent-hover: #172554;
+        --accent-tint: #eff6ff;
+        --error-bg: #fef2f2;
+        --error-border: #fecaca;
+        --error-text: #991b1b;
+        --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+        --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+
+      /* Header */
+      .site-header {
+        background-color: var(--bg-canvas);
+        border-bottom: 1px solid var(--border-hairline);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        min-height: 68px;
+      }
+
+      .brand {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        color: var(--text-primary);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+
+      .nav-link {
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 6px 0;
+        border-bottom: 1px solid transparent;
+        transition: color 160ms ease, border-color 160ms ease;
+      }
+
+      .nav-link:hover {
+        color: var(--text-primary);
+        border-bottom-color: var(--border-strong);
+      }
+
+      .btn-refresh {
+        appearance: none;
+        background-color: var(--accent);
+        color: #ffffff;
+        border: 1px solid var(--accent);
+        border-radius: var(--radius-sm);
+        padding: 9px 16px;
+        font-family: var(--font-sans);
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.2;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        min-height: 40px;
+        transition: background-color 160ms ease, transform 120ms ease;
+      }
+
+      .btn-refresh:hover {
+        background-color: var(--accent-hover);
+      }
+
+      .btn-refresh:active {
+        transform: translateY(1px);
+      }
+
+      .btn-refresh:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+
+      /* Main Content */
+      main {
+        flex: 1 0 auto;
+        padding-top: 48px;
+        padding-bottom: 72px;
+      }
+
+      /* Introduction */
+      .intro {
+        padding-bottom: 40px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .intro h1 {
+        margin: 0 0 12px;
+        font-family: var(--font-display);
+        font-size: clamp(2.125rem, 4vw, 3rem);
+        font-weight: 600;
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+        text-wrap: balance;
+      }
+
+      .intro p {
+        margin: 0;
+        max-width: 66ch;
+        font-size: 1.0625rem;
+        line-height: 1.65;
+        color: var(--text-secondary);
+      }
+
+      /* Sections */
+      .library-section {
+        padding-top: 44px;
+      }
+
+      .library-section + .library-section {
+        margin-top: 48px;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      .section-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px 24px;
+        margin-bottom: 24px;
+      }
+
+      .section-title {
+        margin: 0 0 4px;
+        font-family: var(--font-display);
+        font-size: 1.625rem;
+        font-weight: 500;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+        color: var(--text-primary);
+      }
+
+      .section-subtitle {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      /* Search Controls */
+      .search-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        max-width: 400px;
+      }
+
+      .search-input-wrap {
+        position: relative;
+        flex: 1 1 auto;
+      }
+
+      .search-input {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 14px;
+        font-family: var(--font-sans);
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        transition: border-color 160ms ease;
+      }
+
+      .search-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .search-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+      }
+
+      .btn-secondary {
+        appearance: none;
+        min-height: 44px;
+        padding: 10px 16px;
+        font-family: var(--font-sans);
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: background-color 160ms ease, border-color 160ms ease;
+      }
+
+      .btn-secondary:hover {
+        background-color: var(--bg-subtle);
+        border-color: var(--text-secondary);
+      }
+
+      .catalogue-meta {
+        margin: 0 0 18px;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Grids & Cards */
+      .books-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+      }
+
+      .popular-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .book-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+        transition: border-color 160ms ease, transform 160ms ease;
+      }
+
+      .book-card:hover {
+        border-color: var(--border-strong);
+      }
+
+      .book-title {
+        margin: 0 0 4px;
+        font-family: var(--font-display);
+        font-size: 1.1875rem;
+        font-weight: 500;
+        line-height: 1.3;
+        color: var(--text-primary);
+      }
+
+      .book-author {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      .book-details {
+        margin: 0;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-hairline);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 16px;
+      }
+
+      .detail-item dt {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        margin: 0 0 2px;
+      }
+
+      .detail-item dd {
+        margin: 0;
+        font-size: 0.875rem;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .detail-item.detail-isbn {
+        grid-column: 1 / -1;
+      }
+
+      .detail-item.detail-isbn dd {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      /* Popular Card */
+      .popular-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      .popular-rank {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--accent);
+        margin: 0 0 8px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .popular-count {
+        padding-top: 14px;
+        border-top: 1px solid var(--border-hairline);
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .popular-count-label {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      .popular-count-value {
+        font-family: var(--font-mono);
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* States (Loading, Empty, Error) */
+      .state-box {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        padding: 28px 24px;
+        color: var(--text-secondary);
+      }
+
+      .state-box h3 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .state-box p {
+        margin: 0;
+        font-size: 0.9375rem;
+        max-width: 65ch;
+      }
+
+      .state-box .state-actions {
+        margin-top: 16px;
+      }
+
+      .state-error {
+        background-color: var(--error-bg);
+        border-color: var(--error-border);
+        color: var(--error-text);
+      }
+
+      .state-error h3 {
+        color: var(--error-text);
+      }
+
+      .state-loading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border: 2px solid var(--border-strong);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.75s linear infinite;
+        flex-shrink: 0;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Footer */
+      .site-footer {
+        border-top: 1px solid var(--border-hairline);
+        background-color: var(--bg-canvas);
+        padding: 28px 0;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 24px;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+
+      .footer-brand {
+        font-family: var(--font-display);
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (max-width: 860px) {
+        .popular-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .container {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+
+        .header-inner {
+          flex-wrap: wrap;
+          padding-top: 12px;
+          padding-bottom: 12px;
+          gap: 12px 16px;
+        }
+
+        .nav-links {
+          order: 3;
+          width: 100%;
+          gap: 20px;
+          border-top: 1px solid var(--border-hairline);
+          padding-top: 8px;
+        }
+
+        .btn-refresh {
+          min-height: 44px;
+        }
+
+        main {
+          padding-top: 32px;
+          padding-bottom: 48px;
+        }
+
+        .search-bar {
+          max-width: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .spinner {
+          animation: none;
+        }
+        .btn-refresh,
+        .btn-secondary,
+        .nav-link,
+        .book-card {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand">Community Library</a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#catalogue" class="nav-link">Catalogue</a>
+          <a href="#popular" class="nav-link">Popular Books</a>
+        </nav>
+
+        <button type="button" id="refresh-all-btn" class="btn-refresh">
+          Refresh Data
+        </button>
+      </div>
+    </header>
+
+    <main id="top" class="container">
+      <section class="intro" aria-labelledby="page-heading">
+        <h1 id="page-heading">Community Library</h1>
+        <p>
+          Browse our public collection of books, check available copies, and
+          explore the most frequently borrowed titles across the community.
+        </p>
+      </section>
+
+      <section
+        id="catalogue"
+        class="library-section"
+        aria-labelledby="catalogue-heading"
+      >
+        <div class="section-header">
+          <div>
+            <h2 id="catalogue-heading" class="section-title">
+              Complete Book Catalogue
+            </h2>
+            <p class="section-subtitle">
+              Live collection fetched directly from the library database.
+            </p>
+          </div>
+
+          <form
+            class="search-bar"
+            role="search"
+            onsubmit="return false;"
+            aria-label="Filter book catalogue"
+          >
+            <div class="search-input-wrap">
+              <label for="book-search" class="sr-only">
+                Search books by title or author
+              </label>
+              <input
+                id="book-search"
+                type="search"
+                class="search-input"
+                placeholder="Search by title or author..."
+                autocomplete="off"
+              />
+            </div>
+            <button
+              type="button"
+              id="clear-search-btn"
+              class="btn-secondary"
+              hidden
+            >
+              Clear
+            </button>
+          </form>
+        </div>
+
+        <p id="catalogue-count" class="catalogue-meta" aria-live="polite"></p>
+        <div id="catalogue-container" aria-live="polite"></div>
+      </section>
+
+      <section
+        id="popular"
+        class="library-section"
+        aria-labelledby="popular-heading"
+      >
+        <div class="section-header">
+          <div>
+            <h2 id="popular-heading" class="section-title">
+              Most Popular Books
+            </h2>
+            <p class="section-subtitle">
+              Top three most borrowed titles ranked from live loan records.
+            </p>
+          </div>
+        </div>
+
+        <div id="popular-container" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span class="footer-brand">Community Library</span>
+        <span>&copy; 2026 Community Library. All rights reserved.</span>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // =====================================================================
+        // SUPABASE CONFIGURATION
+        // Configured with the public project URL and public anon key (safe for
+        // browser use). NEVER paste a service_role JWT or sb_secret_ key here.
+        // =====================================================================
+        const SUPABASE_URL = "https://wcebgcshjmpqoylwukke.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_XwDoWZM-7C2VDdr932ZggA_KTiAS2OO";
+        const POPULAR_BOOKS_FUNCTION_URL =
+          "https://wcebgcshjmpqoylwukke.supabase.co/functions/v1/popular-book";
+
+        const catalogueContainer = document.getElementById("catalogue-container");
+        const catalogueCountEl = document.getElementById("catalogue-count");
+        const popularContainer = document.getElementById("popular-container");
+        const searchInput = document.getElementById("book-search");
+        const clearSearchBtn = document.getElementById("clear-search-btn");
+        const refreshAllBtn = document.getElementById("refresh-all-btn");
+
+        let allBooks = [];
+        let catalogueLoaded = false;
+
+        function isServiceOrSecretKey(key) {
+          const trimmed = (key || "").trim();
+          if (trimmed.startsWith("sb_secret_")) {
+            return true;
+          }
+          const parts = trimmed.split(".");
+          if (parts.length === 3) {
+            try {
+              const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+              const payload = JSON.parse(atob(base64));
+              if (payload && payload.role === "service_role") {
+                return true;
+              }
+            } catch (_) {
+              return false;
+            }
+          }
+          return false;
+        }
+
+        function buildSupabaseHeaders(key) {
+          const trimmed = (key || "").trim();
+          const headers = {
+            apikey: trimmed,
+            Accept: "application/json",
+          };
+          // Attach Authorization: Bearer for JWT anon keys (eyJ...);
+          // publishable keys (sb_publishable_...) authenticate via apikey alone.
+          if (trimmed.split(".").length === 3) {
+            headers.Authorization = "Bearer " + trimmed;
+          }
+          return headers;
+        }
+
+        function isConfigured() {
+          const hasUrl =
+            typeof SUPABASE_URL === "string" &&
+            /^https?:\/\//i.test(SUPABASE_URL) &&
+            !SUPABASE_URL.includes("YOUR_PROJECT_REF");
+          const hasAnonKey =
+            typeof SUPABASE_ANON_KEY === "string" &&
+            SUPABASE_ANON_KEY.trim().length > 20 &&
+            !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+          const hasFnUrl =
+            typeof POPULAR_BOOKS_FUNCTION_URL === "string" &&
+            /^https?:\/\//i.test(POPULAR_BOOKS_FUNCTION_URL) &&
+            !POPULAR_BOOKS_FUNCTION_URL.includes("YOUR_PROJECT_REF");
+          const unsafeKey = hasAnonKey && isServiceOrSecretKey(SUPABASE_ANON_KEY);
+
+          return { hasUrl, hasAnonKey, hasFnUrl, unsafeKey };
+        }
+
+        function clearNode(node) {
+          while (node.firstChild) {
+            node.removeChild(node.firstChild);
+          }
+        }
+
+        function renderLoading(container, message) {
+          clearNode(container);
+          container.setAttribute("aria-busy", "true");
+
+          const box = document.createElement("div");
+          box.className = "state-box state-loading";
+
+          const spinner = document.createElement("span");
+          spinner.className = "spinner";
+          spinner.setAttribute("aria-hidden", "true");
+
+          const text = document.createElement("p");
+          text.textContent = message;
+
+          box.appendChild(spinner);
+          box.appendChild(text);
+          container.appendChild(box);
+        }
+
+        function renderStateBox(container, options) {
+          clearNode(container);
+          container.removeAttribute("aria-busy");
+
+          const box = document.createElement("div");
+          box.className = options.isError ? "state-box state-error" : "state-box";
+          if (options.isError) {
+            box.setAttribute("role", "alert");
+          }
+
+          const heading = document.createElement("h3");
+          heading.textContent = options.title;
+          box.appendChild(heading);
+
+          const body = document.createElement("p");
+          body.textContent = options.message;
+          box.appendChild(body);
+
+          if (options.actionLabel && typeof options.onAction === "function") {
+            const actions = document.createElement("div");
+            actions.className = "state-actions";
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-secondary";
+            btn.textContent = options.actionLabel;
+            btn.addEventListener("click", options.onAction);
+
+            actions.appendChild(btn);
+            box.appendChild(actions);
+          }
+
+          container.appendChild(box);
+        }
+
+        function createDetailItem(label, value, extraClass) {
+          const wrapper = document.createElement("div");
+          wrapper.className = extraClass ? "detail-item " + extraClass : "detail-item";
+
+          const dt = document.createElement("dt");
+          dt.textContent = label;
+
+          const dd = document.createElement("dd");
+          dd.textContent = value;
+
+          wrapper.appendChild(dt);
+          wrapper.appendChild(dd);
+          return wrapper;
+        }
+
+        function renderCatalogue(books) {
+          clearNode(catalogueContainer);
+          catalogueContainer.removeAttribute("aria-busy");
+
+          const query = searchInput.value.trim().toLowerCase();
+          clearSearchBtn.hidden = query.length === 0;
+
+          const filtered = query
+            ? books.filter(function (book) {
+                const title = (book.title || "").toLowerCase();
+                const author = (book.author || "").toLowerCase();
+                return title.includes(query) || author.includes(query);
+              })
+            : books;
+
+          if (books.length === 0) {
+            catalogueCountEl.textContent = "";
+            renderStateBox(catalogueContainer, {
+              isError: false,
+              title: "No books available",
+              message: "The library catalogue currently has no books.",
+            });
+            return;
+          }
+
+          if (filtered.length === 0) {
+            catalogueCountEl.textContent =
+              "Showing 0 of " + books.length + " books";
+            renderStateBox(catalogueContainer, {
+              isError: false,
+              title: "No matching books",
+              message:
+                'No books matched "' +
+                searchInput.value.trim() +
+                '" by title or author.',
+              actionLabel: "Clear Search",
+              onAction: function () {
+                searchInput.value = "";
+                renderCatalogue(allBooks);
+                searchInput.focus();
+              },
+            });
+            return;
+          }
+
+          catalogueCountEl.textContent =
+            query.length > 0
+              ? "Showing " + filtered.length + " of " + books.length + " books"
+              : filtered.length +
+                (filtered.length === 1 ? " book in catalogue" : " books in catalogue");
+
+          const grid = document.createElement("div");
+          grid.className = "books-grid";
+
+          filtered.forEach(function (book) {
+            const card = document.createElement("article");
+            card.className = "book-card";
+
+            const header = document.createElement("div");
+
+            const title = document.createElement("h3");
+            title.className = "book-title";
+            title.textContent = book.title || "Untitled";
+
+            const author = document.createElement("p");
+            author.className = "book-author";
+            author.textContent = book.author || "Unknown author";
+
+            header.appendChild(title);
+            header.appendChild(author);
+
+            const details = document.createElement("dl");
+            details.className = "book-details";
+
+            const yearValue =
+              book.published_year !== null && book.published_year !== undefined
+                ? String(book.published_year)
+                : "Unknown";
+
+            const copiesCount = Number(book.copies_total);
+            const copiesValue = Number.isFinite(copiesCount)
+              ? copiesCount + (copiesCount === 1 ? " copy" : " copies")
+              : "Unknown";
+
+            const isbnValue = book.isbn ? String(book.isbn) : "Not listed";
+
+            details.appendChild(createDetailItem("Published", yearValue));
+            details.appendChild(createDetailItem("Copies Total", copiesValue));
+            details.appendChild(createDetailItem("ISBN", isbnValue, "detail-isbn"));
+
+            card.appendChild(header);
+            card.appendChild(details);
+            grid.appendChild(card);
+          });
+
+          catalogueContainer.appendChild(grid);
+        }
+
+        function renderPopularBooks(items) {
+          clearNode(popularContainer);
+          popularContainer.removeAttribute("aria-busy");
+
+          if (!Array.isArray(items) || items.length === 0) {
+            renderStateBox(popularContainer, {
+              isError: false,
+              title: "No borrowing activity yet",
+              message:
+                "Popular books will appear here once borrowing records exist in the library.",
+            });
+            return;
+          }
+
+          const grid = document.createElement("div");
+          grid.className = "popular-grid";
+
+          items.slice(0, 3).forEach(function (item, index) {
+            const card = document.createElement("article");
+            card.className = "popular-card";
+
+            const top = document.createElement("div");
+
+            const rank = document.createElement("p");
+            rank.className = "popular-rank";
+            rank.textContent = "Rank 0" + (index + 1);
+
+            const title = document.createElement("h3");
+            title.className = "book-title";
+            title.textContent = item.title || "Untitled";
+
+            const author = document.createElement("p");
+            author.className = "book-author";
+            author.textContent = item.author || "Unknown author";
+
+            top.appendChild(rank);
+            top.appendChild(title);
+            top.appendChild(author);
+
+            const countRow = document.createElement("div");
+            countRow.className = "popular-count";
+
+            const countLabel = document.createElement("span");
+            countLabel.className = "popular-count-label";
+            countLabel.textContent = "Total borrows";
+
+            const countNum = Number(item.borrow_count);
+            const countValue = document.createElement("span");
+            countValue.className = "popular-count-value";
+            countValue.textContent = Number.isFinite(countNum)
+              ? countNum + (countNum === 1 ? " borrow" : " borrows")
+              : "0 borrows";
+
+            countRow.appendChild(countLabel);
+            countRow.appendChild(countValue);
+
+            card.appendChild(top);
+            card.appendChild(countRow);
+            grid.appendChild(card);
+          });
+
+          popularContainer.appendChild(grid);
+        }
+
+        function formatFetchError(err, fallback) {
+          if (err instanceof TypeError || (err && err.name === "TypeError")) {
+            return (
+              fallback +
+              " Check your internet connection, Supabase URL, and Edge Function CORS configuration."
+            );
+          }
+          if (err && typeof err.message === "string" && err.message.trim()) {
+            return err.message;
+          }
+          return fallback;
+        }
+
+        async function loadBooksCatalogue() {
+          catalogueLoaded = false;
+          catalogueCountEl.textContent = "";
+
+          const cfg = isConfigured();
+          if (!cfg.hasUrl || !cfg.hasAnonKey) {
+            renderStateBox(catalogueContainer, {
+              isError: true,
+              title: "Supabase configuration required",
+              message:
+                "Set SUPABASE_URL and SUPABASE_ANON_KEY at the bottom of index.html to load the live books catalogue.",
+            });
+            return;
+          }
+
+          if (cfg.unsafeKey) {
+            renderStateBox(catalogueContainer, {
+              isError: true,
+              title: "Unsafe API key detected",
+              message:
+                "Never use a Supabase service_role or secret key in index.html. Replace SUPABASE_ANON_KEY with your public anon/publishable key.",
+            });
+            return;
+          }
+
+          renderLoading(catalogueContainer, "Loading books from Supabase...");
+
+          const baseUrl = SUPABASE_URL.replace(/\/+$/, "");
+          const endpoint =
+            baseUrl +
+            "/rest/v1/books?select=id,title,author,isbn,published_year,copies_total&order=title.asc";
+
+          try {
+            const response = await fetch(endpoint, {
+              method: "GET",
+              headers: buildSupabaseHeaders(SUPABASE_ANON_KEY),
+            });
+
+            if (!response.ok) {
+              let detail = "";
+              try {
+                const errJson = await response.json();
+                detail = errJson.message || errJson.error || "";
+              } catch (_) {
+                detail = "";
+              }
+              throw new Error(
+                "Could not load the book catalogue (HTTP " +
+                  response.status +
+                  ")" +
+                  (detail ? ": " + detail : ".")
+              );
+            }
+
+            const data = await response.json();
+            if (!Array.isArray(data)) {
+              throw new Error("Unexpected response format from the books table.");
+            }
+
+            allBooks = data;
+            catalogueLoaded = true;
+            renderCatalogue(allBooks);
+          } catch (err) {
+            renderStateBox(catalogueContainer, {
+              isError: true,
+              title: "Unable to reach the book catalogue",
+              message: formatFetchError(
+                err,
+                "Failed to fetch books from Supabase."
+              ),
+              actionLabel: "Retry Catalogue",
+              onAction: loadBooksCatalogue,
+            });
+          }
+        }
+
+        async function loadPopularBooks() {
+          const cfg = isConfigured();
+          if (!cfg.hasFnUrl) {
+            renderStateBox(popularContainer, {
+              isError: true,
+              title: "Edge Function URL required",
+              message:
+                "Set POPULAR_BOOKS_FUNCTION_URL at the bottom of index.html to load the top borrowed books.",
+            });
+            return;
+          }
+
+          if (cfg.unsafeKey) {
+            renderStateBox(popularContainer, {
+              isError: true,
+              title: "Unsafe API key detected",
+              message:
+                "Never use a Supabase service_role or secret key in index.html. Replace SUPABASE_ANON_KEY with your public anon/publishable key.",
+            });
+            return;
+          }
+
+          renderLoading(popularContainer, "Loading most popular books...");
+
+          try {
+            const headers = cfg.hasAnonKey
+              ? buildSupabaseHeaders(SUPABASE_ANON_KEY)
+              : { Accept: "application/json" };
+
+            const response = await fetch(POPULAR_BOOKS_FUNCTION_URL, {
+              method: "GET",
+              headers: headers,
+            });
+
+            let payload = null;
+            try {
+              payload = await response.json();
+            } catch (_) {
+              payload = null;
+            }
+
+            if (!response.ok) {
+              const serverError =
+                payload && (payload.error || payload.message)
+                  ? payload.error || payload.message
+                  : "HTTP " + response.status;
+              throw new Error(
+                "Could not load popular books (" + serverError + ")."
+              );
+            }
+
+            let popularItems = null;
+            if (Array.isArray(payload)) {
+              popularItems = payload;
+            } else if (payload && payload.success === true && Array.isArray(payload.data)) {
+              popularItems = payload.data;
+            }
+
+            if (!popularItems) {
+              const msg =
+                payload && payload.error
+                  ? payload.error
+                  : "Unexpected response format from popular-book Edge Function.";
+              throw new Error(msg);
+            }
+
+            renderPopularBooks(popularItems);
+          } catch (err) {
+            renderStateBox(popularContainer, {
+              isError: true,
+              title: "Unable to load popular books",
+              message: formatFetchError(
+                err,
+                "Failed to fetch data from the popular-book Edge Function."
+              ),
+              actionLabel: "Retry Popular Books",
+              onAction: loadPopularBooks,
+            });
+          }
+        }
+
+        async function refreshAll() {
+          refreshAllBtn.disabled = true;
+          try {
+            await Promise.all([loadBooksCatalogue(), loadPopularBooks()]);
+          } finally {
+            refreshAllBtn.disabled = false;
+          }
+        }
+
+        searchInput.addEventListener("input", function () {
+          if (catalogueLoaded) {
+            renderCatalogue(allBooks);
+          } else {
+            clearSearchBtn.hidden = searchInput.value.trim().length === 0;
+          }
+        });
+
+        clearSearchBtn.addEventListener("click", function () {
+          searchInput.value = "";
+          clearSearchBtn.hidden = true;
+          if (catalogueLoaded) {
+            renderCatalogue(allBooks);
+          }
+          searchInput.focus();
+        });
+
+        refreshAllBtn.addEventListener("click", refreshAll);
+
+        refreshAll();
+      })();
+    </script>
+  </body>
+</html>

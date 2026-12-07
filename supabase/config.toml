@@ -1,0 +1,5 @@
+[functions.popular-book]
+verify_jwt = false
+
+[functions.popular-books]
+verify_jwt = false
